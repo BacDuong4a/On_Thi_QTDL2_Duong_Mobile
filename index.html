@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Luyện thi Trắc nghiệm - Quản trị Dữ liệu (40 câu)</title>
+  <style>
+    :root {
+      --primary: #1a56db; --primary-dark: #1e40af; --primary-light: #eff6ff;
+      --success: #059669; --success-bg: #ecfdf5; --danger: #dc2626; --danger-bg: #fef2f2;
+      --warning: #d97706; --warning-bg: #fffbeb; --bg: #f3f4f6; --card: #ffffff;
+      --text: #111827; --muted: #6b7280; --border: #e5e7eb; --radius: 12px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 48px; }
+    header { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: white; padding: 22px 16px; text-align: center; box-shadow: 0 2px 10px rgba(0,0,0,0.12); }
+    header h1 { font-size: 1.38rem; margin-bottom: 6px; }
+    header p { font-size: 0.9rem; opacity: 0.9; }
+    .container { max-width: 960px; margin: 18px auto; padding: 0 14px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 18px; border: 1px solid var(--border); }
+    .setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0; }
+    .mode-btn { border: 2px solid var(--border); background: #fff; border-radius: 10px; padding: 16px; text-align: left; cursor: pointer; transition: all 0.2s; }
+    .mode-btn.active { border-color: var(--primary); background: var(--primary-light); }
+    .mode-btn h3 { font-size: 1rem; color: var(--primary-dark); margin-bottom: 4px; }
+    .mode-btn p { font-size: 0.85rem; color: var(--muted); }
+    .options-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-bottom: 18px; font-size: 0.94rem; }
+    .options-row label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 36px; }
+    .options-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: none; border-radius: 10px; padding: 12px 20px; min-height: 44px; font-size: 0.95rem; font-weight: 600; cursor: pointer; transition: all 0.15s; touch-action: manipulation; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-secondary { background: #e5e7eb; color: var(--text); }
+    .btn-secondary:active { background: #d1d5db; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:active { background: #047857; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; background: var(--card); padding: 12px 14px; border-radius: var(--radius); border: 1px solid var(--border); margin-bottom: 14px; position: sticky; top: 8px; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; font-size: 0.85rem; font-weight: 600; background: var(--primary-light); color: var(--primary-dark); }
+    .badge.timer { background: var(--warning-bg); color: var(--warning); }
+    .badge.score { background: var(--success-bg); color: var(--success); }
+    .progress-wrap { width: 100%; height: 8px; background: #e5e7eb; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-bar { height: 100%; background: var(--primary); width: 0%; transition: width 0.25s; }
+    .palette { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 6px; margin-top: 10px; }
+    .p-btn { height: 38px; border: 1px solid var(--border); background: #fff; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer; color: var(--text); }
+    .p-btn.current { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .p-btn.answered { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+    .p-btn.correct { background: var(--success); border-color: var(--success); color: #fff; }
+    .p-btn.wrong { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .q-header { font-size: 0.84rem; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .shortcut-hint { font-size: 0.78rem; font-weight: 500; color: var(--muted); text-transform: none; letter-spacing: 0; }
+    .q-text { font-size: 1.06rem; font-weight: 600; margin-bottom: 16px; }
+    .choices { display: flex; flex-direction: column; gap: 10px; }
+    .choice { display: flex; align-items: flex-start; gap: 12px; padding: 14px 14px; min-height: 50px; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; cursor: pointer; transition: all 0.12s; text-align: left; width: 100%; font-size: 0.96rem; color: var(--text); touch-action: manipulation; }
+    .choice.selected { border-color: var(--primary); background: var(--primary-light); }
+    .choice.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; font-weight: 600; }
+    .choice.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; }
+    .choice-letter { flex-shrink: 0; width: 28px; height: 28px; border-radius: 50%; background: #f3f4f6; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.86rem; }
+    .choice.selected .choice-letter { background: var(--primary); color: #fff; }
+    .choice.correct .choice-letter { background: var(--success); color: #fff; }
+    .choice.wrong .choice-letter { background: var(--danger); color: #fff; }
+    .explanation { margin-top: 16px; padding: 12px 14px; border-radius: 8px; background: #f8fafc; border-left: 4px solid var(--primary); font-size: 0.92rem; color: #334155; display: none; }
+    .explanation.show { display: block; }
+    .nav-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; flex-wrap: wrap; }
+    .result-box { text-align: center; padding: 18px 8px; }
+    .result-score { font-size: 2.6rem; font-weight: 800; color: var(--primary-dark); margin: 8px 0; }
+    .result-status { display: inline-block; padding: 6px 16px; border-radius: 999px; font-weight: 700; margin-bottom: 14px; }
+    .result-status.pass { background: var(--success-bg); color: var(--success); }
+    .result-status.fail { background: var(--danger-bg); color: var(--danger); }
+    .review-item { border-top: 1px solid var(--border); padding: 16px 0; }
+    .hidden { display: none !important; }
+    footer { text-align: center; color: var(--muted); font-size: 0.82rem; margin-top: 22px; padding: 0 12px; }
+
+    /* Hover chỉ áp dụng trên thiết bị có chuột */
+    @media (hover: hover) {
+      .mode-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+      .choice:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-light); }
+      .btn-primary:hover { background: var(--primary-dark); }
+      .btn-secondary:hover { background: #d1d5db; }
+      .btn-success:hover { background: #047857; }
+    }
+
+    /* Tối ưu riêng cho điện thoại nhỏ */
+    @media (max-width: 520px) {
+      header { padding: 18px 12px; }
+      header h1 { font-size: 1.18rem; }
+      header p { font-size: 0.82rem; }
+      .card { padding: 16px 14px; }
+      .shortcut-hint { display: none; }
+      .q-text { font-size: 1rem; }
+      .choice { font-size: 0.94rem; padding: 13px 12px; }
+      .topbar { padding: 10px 12px; }
+      .topbar .btn { padding: 8px 12px; font-size: 0.84rem; min-height: 40px; }
+      .nav-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .nav-actions #btn-home { grid-column: 1 / -1; order: 3; }
+      .nav-actions .btn { width: 100%; padding: 12px 10px; font-size: 0.92rem; }
+      .start-btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Luyện thi Trắc nghiệm Cuối khóa — Quản trị Dữ liệu</h1>
+    <p>Ngân hàng 40 câu hỏi chuẩn hóa • Hỗ trợ Luyện tập & Thi thử 35 phút • Chạy mượt trên máy tính & điện thoại</p>
+  </header>
+
+  <div class="container">
+    <div id="start-screen" class="card">
+      <h2>Chọn chế độ luyện thi</h2>
+      <p style="color: var(--muted); font-size: 0.92rem; margin-top: 4px;">
+        Toàn bộ 40 câu hỏi bám sát đề kiểm tra cuối khóa Quản trị dữ liệu trong cơ quan nhà nước.
+      </p>
+      <div class="setup-grid">
+        <button class="mode-btn active" id="mode-practice" onclick="selectMode('practice')">
+          <h3>📚 Chế độ Luyện tập</h3>
+          <p>Chọn xong hiện ngay đáp án đúng/sai và gợi ý giải thích. Không giới hạn thời gian.</p>
+        </button>
+        <button class="mode-btn" id="mode-exam" onclick="selectMode('exam')">
+          <h3>⏱️ Chế độ Thi thử</h3>
+          <p>Tính giờ 35 phút, nộp bài mới chấm điểm và xem lại toàn bộ đáp án chi tiết.</p>
+        </button>
+      </div>
+      <div class="options-row">
+        <label><input type="checkbox" id="opt-shuffle-q" /> Xáo trộn thứ tự câu hỏi</label>
+        <label><input type="checkbox" id="opt-shuffle-a" /> Xáo trộn thứ tự đáp án A/B/C/D</label>
+      </div>
+      <button class="btn btn-primary start-btn" onclick="startQuiz()">Bắt đầu làm bài →</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+      <div class="topbar">
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span class="badge" id="q-counter">Câu 1 / 40</span>
+          <span class="badge score hidden" id="live-score">Đúng: 0</span>
+          <span class="badge timer hidden" id="timer-badge">⏱ 35:00</span>
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-secondary" style="padding:8px 12px; font-size:0.84rem;" onclick="togglePalette()">Bảng câu hỏi</button>
+          <button class="btn btn-success" style="padding:8px 12px; font-size:0.84rem;" onclick="confirmFinish()">Nộp bài</button>
+        </div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+      <div id="palette-card" class="card hidden" style="padding:14px;">
+        <div style="font-size:0.86rem; font-weight:600; color:var(--muted);">Chọn nhanh câu hỏi:</div>
+        <div class="palette" id="palette"></div>
+      </div>
+      <div class="card">
+        <div class="q-header">
+          <span id="q-header">Câu hỏi 1</span>
+          <span class="shortcut-hint">Phím tắt: ← / → chuyển câu • A–D hoặc 1–4 chọn đáp án • Enter câu tiếp</span>
+        </div>
+        <div class="q-text" id="q-text"></div>
+        <div class="choices" id="choices"></div>
+        <div class="explanation" id="explanation"></div>
+        <div class="nav-actions">
+          <button class="btn btn-secondary" id="btn-prev" onclick="prevQuestion()">← Câu trước</button>
+          <button class="btn btn-secondary" id="btn-home" onclick="restartHome()">Quay lại trang đầu</button>
+          <button class="btn btn-primary" id="btn-next" onclick="nextQuestion()">Câu tiếp →</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+      <div class="card result-box">
+        <h2>Kết quả bài làm</h2>
+        <div class="result-score" id="result-score">0 / 40</div>
+        <div class="result-status pass" id="result-status">ĐẠT</div>
+        <p id="result-detail" style="color: var(--muted); margin-bottom: 18px;"></p>
+        <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="restartHome()">Làm lại từ đầu</button>
+          <button class="btn btn-secondary" onclick="filterWrongOnly()">Chỉ xem câu sai</button>
+          <button class="btn btn-secondary" onclick="showAllReview()">Xem tất cả</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom: 8px;">Chi tiết đáp án</h3>
+        <div id="review-list"></div>
+      </div>
+    </div>
+    <footer>File tự chạy ngoại tuyến (offline) • Không gửi dữ liệu đi đâu • Dành cho học viên tự luyện thi cuối khóa</footer>
+  </div>
+
+  <script>
+    const RAW_QUESTIONS = [
+      { q: "Nhận định nào đúng về phân loại dữ liệu theo Luật Dữ liệu?", options: ["Một tập dữ liệu có thể mang nhiều nhãn theo các chiều phân loại khác nhau.", "Dữ liệu đã gắn nhãn dùng chung thì được đăng tải công khai tự do.", "Dữ liệu cần cho công việc hằng ngày mặc nhiên là dữ liệu quan trọng.", "Mỗi tập dữ liệu chỉ được gắn một nhãn duy nhất để tránh nhầm lẫn."], answer: 0, explain: "Một tập dữ liệu có thể vừa là dữ liệu dùng chung, vừa chứa dữ liệu cá nhân hoặc thuộc nhóm cốt lõi/quan trọng tùy theo chiều phân loại." },
+      { q: "Cơ quan nào là đầu mối giúp Chính phủ thống nhất quản lý nhà nước về dữ liệu (trừ lĩnh vực cơ yếu)?", options: ["Bộ Khoa học và Công nghệ.", "Văn phòng Chính phủ.", "Bộ Tư pháp.", "Bộ Công an."], answer: 3, explain: "Theo Điều 8 Luật Dữ liệu, Bộ Công an là cơ quan đầu mối chịu trách nhiệm trước Chính phủ quản lý nhà nước về dữ liệu (trừ lĩnh vực cơ yếu do Bộ Quốc phòng)." },
+      { q: "Năm 2027, sở dự kiến thuê nâng cấp phần mềm quản lý hồ sơ. Khung kiến trúc tổng thể quốc gia số (7/2026) yêu cầu tuân thủ kiến trúc trong toàn bộ vòng đời dự án. Yêu cầu nào cần đưa vào hồ sơ thuê ngay từ đầu?", options: ["Giao nhà cung cấp tự chọn cấu trúc dữ liệu để triển khai nhanh.", "Chỉ cần phần mềm chạy ổn định, phần dữ liệu xử lý sau nghiệm thu.", "Xuất được dữ liệu định dạng mở, có API, dùng danh mục, từ điển của tỉnh.", "Ưu tiên phần mềm đóng kín để hạn chế người ngoài truy cập dữ liệu."], answer: 2, explain: "Phải yêu cầu tuân thủ kiến trúc ngay từ đầu: dùng danh mục/từ điển dùng chung, có API kết nối và xuất được định dạng mở." },
+      { q: "Người dân nộp hồ sơ, thông tin cư trú của họ đã có trong cơ sở dữ liệu được cơ quan chủ quản công bố. Cán bộ một cửa nên làm gì?", options: ["Yêu cầu nộp bản sao giấy tờ cư trú để lưu hồ sơ cho chắc chắn.", "Tự khai thác CSDL; nếu thiếu, sai thì yêu cầu bổ sung và đề nghị cập nhật.", "Yêu cầu người dân tự in thông tin từ ứng dụng định danh mang đến nộp.", "Tạm dừng tiếp nhận cho đến khi CSDL kết nối với phần mềm một cửa."], answer: 1, explain: "Nguyên tắc không thu thập lại dữ liệu đã có: cơ quan tiếp nhận tự khai thác CSDL; nếu thiếu hoặc sai thì đề nghị bổ sung và cập nhật lại CSDL." },
+      { q: "Tỉnh tổng hợp báo cáo định kỳ về kết quả quản trị dữ liệu gửi Bộ Công an; phường được đề nghị cung cấp kết quả. Việc phường cần làm thường xuyên là gì?", options: ["Chỉ báo cáo bằng lời khi sở gọi điện hỏi về kết quả thực hiện.", "Ước lượng số liệu dựa trên kinh nghiệm của cán bộ phụ trách.", "Chờ đến kỳ báo cáo mới bắt đầu rà soát và lập danh sách dữ liệu.", "Lưu bằng chứng: danh sách dữ liệu, nhật ký, biên bản để trả lời."], answer: 3, explain: "Tuân thủ phải dựa trên bằng chứng thực tế: danh mục dữ liệu, nhật ký, biên bản bàn giao/xử lý." },
+      { q: "Khung dữ liệu TP. Hồ Chí Minh (QĐ 1293/QĐ-UBND, 05/03/2026) dài khoảng 120 trang và có đủ ba trụ cột. Để cán bộ phường áp dụng, việc nào hữu ích nhất?", options: ["Lập bản tóm tắt việc của phường, kèm chỉ số có giá trị nền để theo dõi.", "Yêu cầu mọi cán bộ phường đọc toàn văn khung trước khi làm việc.", "Chờ tỉnh ban hành khung mới ngắn hơn rồi mới bắt đầu triển khai.", "Chỉ áp dụng phần sơ đồ vì phần chữ quá dài với cấp phường."], answer: 0, explain: "Nên tóm tắt các đầu việc gắn trực tiếp với cấp phường/xã và kèm chỉ số đo có giá trị nền để theo dõi thực hiện." },
+      { q: "Từ điển dữ liệu dùng chung theo QĐ 2439 được áp dụng ở giai đoạn nào của hệ thống thông tin?", options: ["Chỉ khi xây dựng hệ thống mới; hệ thống cũ được giữ nguyên.", "Chỉ cho cơ quan trung ương; địa phương tự xây dựng từ điển riêng.", "Mọi giai đoạn xây dựng, nâng cấp, vận hành, kể cả dữ liệu kế thừa.", "Chỉ khi hệ thống chuẩn bị kết nối với nền tảng NDOP."], answer: 2, explain: "Từ điển dữ liệu dùng chung bắt buộc áp dụng trong mọi giai đoạn xây dựng, nâng cấp, vận hành hệ thống mới, kế thừa và lịch sử." },
+      { q: "Phường phát hiện trường \"trạng thái hồ sơ\" ở hai phần mềm dùng hai bộ giá trị khác nhau, từ điển chưa có định nghĩa. Cách làm đúng là gì?", options: ["Tự sửa giá trị trong một phần mềm cho khớp với phần mềm kia.", "Báo, đề xuất thuật ngữ qua sở quản lý ngành để rà soát, phê duyệt.", "Tự đặt định nghĩa riêng và áp dụng trong phạm vi phường.", "Bỏ trường trạng thái khỏi báo cáo cho đến khi có từ điển mới."], answer: 1, explain: "Không tự đặt mã hay tự sửa nguồn; phải đề xuất qua đầu mối/sở quản lý ngành để rà soát, phê duyệt thống nhất." },
+      { q: "Trong khung quốc gia (QĐ 2439), \"phân loại, gán nhãn\" là lớp nào của mô hình nào?", options: ["Lớp 2 của mô hình tám lớp dữ liệu dùng chung (kiến trúc).", "Lớp 2 của mô hình an toàn dữ liệu 8 lớp.", "Lớp 8 của mô hình an toàn dữ liệu 8 lớp.", "Không thuộc mô hình nào trong khung quốc gia."], answer: 1, explain: "Mô hình an toàn dữ liệu 8 lớp có: Lớp 1 là Dữ liệu gốc, Lớp 2 là Phân loại và gán nhãn dữ liệu." },
+      { q: "Cán bộ được cấp quyền xem dữ liệu hộ kinh doanh. Một đơn vị khác gọi điện xin tệp dữ liệu này. Nhận định nào đúng?", options: ["Có quyền xem thì được gửi tệp cho đơn vị khác khi họ cần.", "Gửi được nếu đơn vị xin là cơ quan nhà nước cùng cấp.", "Gửi được nếu xóa bớt các cột có số điện thoại của chủ hộ.", "Quyền xem không gồm quyền cung cấp tiếp; chuyển đầu mối xem xét."], answer: 3, explain: "Quyền xem không tự bao gồm quyền sửa hay quyền cung cấp/chia sẻ tiếp cho bên khác; cần chuyển đầu mối và người có thẩm quyền xem xét." },
+      { q: "Sau khi kết nối thử, bên gửi và bên nhận đều thấy 11 dòng dữ liệu. Đã có thể nghiệm thu kết nối chưa?", options: ["Được, vì số dòng ở hai bên đã khớp nhau hoàn toàn và đúng hạn.", "Được, nếu bên nhận mở được tệp và đọc được tiếng Việt.", "Chưa; còn phải đối soát mã, danh mục, ngày chốt và nghiệp vụ.", "Chưa; phải chạy thử thêm một năm rồi mới được nghiệm thu."], answer: 2, explain: "Nhận đủ số dòng chưa chứng minh dữ liệu đúng; phải kiểm thử cả kỹ thuật, đối soát dữ liệu (mã, danh mục, ngày chốt) và ý nghĩa nghiệp vụ." },
+      { q: "Theo khung quản trị dữ liệu TP. HCM, cơ quan chủ quản dữ liệu bắt buộc phải lưu trữ nhật ký truy cập tối thiểu bao lâu?", options: ["Lưu nhật ký tối thiểu 12 tháng, có biện pháp chống sửa.", "3 tháng.", "6 tháng.", "9 tháng."], answer: 0, explain: "Theo khung quản trị dữ liệu TP.HCM trong đề kiểm tra, nhật ký truy cập phải lưu tối thiểu 12 tháng và có biện pháp chống sửa." },
+      { q: "Theo ma trận RACI trong khung quản trị lĩnh vực môi trường của Bộ Nông nghiệp và Môi trường (QĐ 4303/QĐ-BNNMT, 2026), UBND cấp xã có vai trò gì?", options: ["Chủ quản dữ liệu môi trường, chịu trách nhiệm toàn bộ nghiệp vụ.", "Chịu trách nhiệm hạ tầng, nền tảng dùng chung của cả lĩnh vực.", "Không có vai trò vì khung của bộ chỉ áp dụng cho các cục, vụ.", "Phối hợp kết nối, chia sẻ cùng tỉnh, sở, có cột riêng trong ma trận."], answer: 3, explain: "Ma trận RACI tại Phụ lục XI QĐ 4303/QĐ-BNNMT phân vai từ Bộ đến tỉnh, xã; UBND cấp xã có cột riêng phối hợp kết nối, chia sẻ." },
+      { q: "Một CSDL tự chấm theo dự thảo bộ chỉ số xếp hạng CSDL (CV 5498) đạt tổng 84 điểm. Kết luận phù hợp là gì?", options: ["Loại A (xuất sắc) vì điểm được làm tròn lên 85.", "Loại B (đạt yêu cầu); cần ghi rõ đây là theo dự thảo.", "Loại C (không đạt) vì chưa đạt mức 85 điểm.", "Chưa xếp loại được vì phải có kết quả kiểm toán dữ liệu."], answer: 1, explain: "Theo dự thảo CV 5498: Loại A từ 85 điểm trở lên; Loại B từ 60 đến 84 điểm; Loại C dưới 60 điểm." },
+      { q: "Bộ dữ liệu giả định DS-HS-20261016 có 11 dòng thô; mã đơn vị hợp lệ là DV-A, DV-B, DV-C và có một dòng ghi DV-X. Tỷ lệ dòng có mã đơn vị hợp lệ trên bản thô là bao nhiêu (làm tròn hai chữ số)?", options: ["90,91% (10/11).", "9,09% (1/11).", "90,00% (9/10).", "100,00% vì DV-X có thể là một đơn vị mới."], answer: 0, explain: "Có 10/11 dòng mang mã đơn vị hợp lệ (10 ÷ 11 ≈ 0,90909 = 90,91%)." },
+      { q: "Cán bộ phát hiện đã gửi nhầm tệp dữ liệu cho người ngoài phạm vi được nhận. Hành động ban đầu nào phù hợp nhất?", options: ["Xóa thư đã gửi trên máy mình và coi sự việc đã kết thúc.", "Chờ người nhận phản hồi để biết có cần báo sự việc hay không.", "Gửi lại tệp cho cả nhóm để mọi người cùng biết nội dung bị nhầm.", "Báo đầu mối, hạn chế ảnh hưởng trong quyền được giao và giữ bằng chứng."], answer: 3, explain: "Ưu tiên báo ngay đầu mối, hạn chế ảnh hưởng (thu hồi nếu được) và giữ nguyên bằng chứng, không tự xóa nhật ký." },
+      { q: "Phường định công bố bảng số người nhận hỗ trợ theo từng tổ dân phố; có tổ chỉ 1 người nhận một loại hỗ trợ hiếm. Cách xử lý phù hợp là gì?", options: ["Công bố nguyên bảng vì bảng không có cột họ tên người nhận.", "Thay tên tổ dân phố bằng mã số rồi công bố bảng như cũ.", "Công bố nếu mỗi ô có từ 5 người trở lên vì như vậy luôn an toàn.", "Gộp nhóm, giảm chi tiết hoặc không công bố ô có nguy cơ nhận diện."], answer: 3, explain: "Bỏ tên chưa đủ bảo đảm hết khả năng nhận diện lại ở nhóm quá nhỏ; cần gộp nhóm, giảm chi tiết hoặc ẩn ô nhạy cảm." },
+      { q: "UBND phường thuê công ty số hóa hồ sơ hộ tịch. Cách làm nào đúng với nhóm nghĩa vụ \"ủy thác xử lý dữ liệu\"?", options: ["Giao hồ sơ và để công ty tự quyết cách lưu trữ, xử lý.", "Ký hợp đồng nêu phạm vi, trách nhiệm, bảo mật, giám sát.", "Chỉ cần lập biên bản giao nhận số lượng hồ sơ là đủ.", "Cho công ty mang hồ sơ về văn phòng để làm nhanh hơn."], answer: 1, explain: "Ủy thác xử lý dữ liệu bắt buộc có hợp đồng/thỏa thuận nêu rõ phạm vi, thời hạn, trách nhiệm, bảo mật và giám sát." },
+      { q: "Phường có dữ liệu phản ánh của người dân và muốn thử dùng AI để phân loại. Theo sáu tiêu chí \"dữ liệu đúng\", điều nào phải xác định trước khi đưa dữ liệu vào công cụ?", options: ["Công cụ AI nào đang được nhiều cơ quan sử dụng nhất.", "Số lượng phản ánh đã đủ lớn để huấn luyện hay chưa.", "Quyền khai thác: ai dùng, mục đích, phạm vi và thời hạn.", "Chi phí thuê bao công cụ có nằm trong dự toán năm không."], answer: 2, explain: "6 tiêu chí đúng cho AI: đúng bài toán, đúng nguồn, đúng chất lượng, đúng thời điểm, đúng chuẩn, đúng quyền khai thác." },
+      { q: "Cán bộ đi công tác, cần truy cập gấp hệ thống hồ sơ và chỉ có wifi miễn phí ở quán cà phê. Cách làm phù hợp là gì?", options: ["Không dùng wifi công cộng; dùng kết nối được cơ quan cho phép.", "Dùng wifi đó vì mạng có tên trùng tên quán nên có thể tin cậy được.", "Dùng wifi công cộng nhưng đăng xuất ngay sau khi xong việc.", "Nhờ nhân viên quán đăng nhập hộ để tiết kiệm thời gian."], answer: 0, explain: "Không dùng wifi công cộng cho công việc công vụ vì rủi ro tấn công trung gian (Man-in-the-Middle) và mạng giả mạo." },
+      { q: "Một cán bộ lưu ảnh chụp sổ theo dõi hồ sơ trên máy tính của cơ quan. Nhận định nào phù hợp với khái niệm dữ liệu trong Luật Dữ liệu?", options: ["Không phải dữ liệu số vì ảnh không có các ô số liệu như bảng tính.", "Là dữ liệu số và mặc nhiên có giá trị pháp lý như bản gốc giấy.", "Có thể là dữ liệu số, nhưng không tự có chất lượng như bản gốc.", "Chỉ thành dữ liệu số khi được đưa vào cơ sở dữ liệu quốc gia."], answer: 2, explain: "Ảnh chụp dưới dạng điện tử có thể là dữ liệu số, nhưng phải số hóa đúng quy trình mới bảo đảm chất lượng và giá trị đối chiếu." },
+      { q: "Anh X là người nhập liệu chính và lưu bản Excel danh sách hộ kinh doanh trên máy của mình. Nhận định nào đúng về vai trò pháp lý?", options: ["Giữ tệp hay nhập liệu không xác lập vai trò; cần căn cứ giao nhiệm vụ.", "Anh X là chủ sở hữu dữ liệu vì đang trực tiếp giữ và cập nhật tệp gốc.", "Anh X là chủ thể dữ liệu vì là người tạo ra các dòng dữ liệu.", "Anh X là chủ quản dữ liệu vì đang vận hành máy tính lưu tệp."], answer: 0, explain: "Người nhập liệu hay giữ tệp không tự động là chủ sở hữu hoặc chủ quản; phải có văn bản xác lập, giao nhiệm vụ." },
+      { q: "Tháng 12/2026, một cán bộ chia sẻ dữ liệu quan trọng cho đơn vị ngoài phạm vi được cấp quyền. Nhận định nào phù hợp với quy định cập nhật năm 2026?", options: ["Chỉ bị nhắc nhở vì lĩnh vực dữ liệu chưa có quy định mức phạt cụ thể.", "Có thể bị xử phạt; đơn vị cần rà danh mục, phân loại và quyền chia sẻ.", "Chỉ cơ quan bị xử phạt, cá nhân thực hiện không phải chịu trách nhiệm.", "Không vi phạm vì đơn vị nhận dữ liệu cũng là một cơ quan nhà nước."], answer: 1, explain: "Theo Nghị định 363/2026 (hiệu lực 11/11/2026), chia sẻ dữ liệu cốt lõi/quan trọng ngoài phạm vi cấp quyền bị phạt 80–100 triệu đồng với cá nhân (tổ chức gấp đôi)." },
+      { q: "Anh C phụ trách số liệu hộ kinh doanh sắp chuyển công tác; dữ liệu đang nằm trên máy tính cá nhân và USB của anh. Việc làm phù hợp nhất là gì?", options: ["Để anh C tiếp tục giữ dữ liệu vì anh hiểu rõ nhất, khi cần thì liên hệ.", "Giao người mới lập lại danh sách từ đầu để bảo đảm số liệu chắc chắn.", "Xóa ngay dữ liệu trên máy anh C để bảo mật, không cần làm biên bản.", "Đưa về nơi lưu chung, lập biên bản bàn giao và thu hồi quyền truy cập."], answer: 3, explain: "Dữ liệu công vụ phải lưu trên nơi lưu chung được giao, bàn giao có biên bản và thu hồi quyền truy cập ngay khi chuyển công tác." },
+      { q: "Trong cuộc họp, hai bộ phận báo hai con số khác nhau (120 và 126) cho cùng một chỉ tiêu. Cách xử lý phù hợp là gì?", options: ["Đối chiếu danh sách chi tiết, xác định chủ quản và cách tính, ghi nguồn.", "Lấy trung bình 123 để cân bằng số liệu giữa hai bộ phận cùng báo cáo.", "Chọn số của bộ phận có cán bộ phụ trách chỉ tiêu này lâu năm hơn.", "Biểu quyết trong cuộc họp để thống nhất một con số chính thức."], answer: 0, explain: "Không lấy trung bình hay biểu quyết số liệu; phải đối chiếu chi tiết, xác định nguồn chính thức, ngày chốt và công thức tính." },
+      { q: "Một cơ quan có ba tập: hồ sơ thông tin đơn vị để tham chiếu; bảng mã trạng thái; bản ghi tiếp nhận từng hồ sơ. Cách phân biệt nào phù hợp với bài học?", options: ["Cả ba đều là dữ liệu chủ vì mỗi tập đều có mã nhận diện.", "Lần lượt là dữ liệu chủ, dữ liệu danh mục và dữ liệu giao dịch.", "Lần lượt là dữ liệu giao dịch, dữ liệu chủ và dữ liệu danh mục.", "Cả ba đều là dữ liệu danh mục vì có thể trình bày dưới dạng bảng."], answer: 1, explain: "Thông tin đơn vị = Dữ liệu chủ; Bảng mã trạng thái = Dữ liệu danh mục; Bản ghi tiếp nhận hồ sơ = Dữ liệu giao dịch." },
+      { q: "Bản mô tả ghi: \"trường ngày hoàn thành lấy từ phần mềm một cửa, qua bước đối chiếu của đầu mối, cập nhật lúc 17 giờ hằng ngày\". Đây là loại siêu dữ liệu nào?", options: ["Siêu dữ liệu kỹ thuật.", "Siêu dữ liệu hoạt động.", "Siêu dữ liệu nghiệp vụ.", "Siêu dữ liệu xã hội."], answer: 1, explain: "Siêu dữ liệu hoạt động (operational metadata) mô tả nguồn gốc, luồng di chuyển, xử lý và thời điểm cập nhật dữ liệu." },
+      { q: "Phường cần mã hóa trường \"ngành nghề kinh doanh\" trong danh sách hộ kinh doanh. Cách làm phù hợp là gì?", options: ["Tự đặt mã ngắn cho dễ nhập rồi gửi các đơn vị khác cùng dùng theo.", "Cho cán bộ gõ tự do tên ngành nghề để phản ánh đúng thực tế.", "Tra danh mục dùng chung trước; chưa có thì đề xuất đơn vị đầu mối.", "Chờ cơ sở dữ liệu quốc gia hoàn thành rồi mới bắt đầu thu thập."], answer: 2, explain: "Luôn ưu tiên tra cứu và sử dụng danh mục/bảng mã dùng chung trước; nếu chưa có thì đề xuất đầu mối bổ sung." },
+      { q: "Trong bốn lớp của Khung quản trị, quản lý dữ liệu theo QĐ 2439, công việc hằng ngày của cán bộ nhập, cập nhật, kiểm tra dữ liệu chủ yếu thuộc lớp nào?", options: ["Lớp D (vận hành vòng đời) và một phần lớp C (quản lý dữ liệu).", "Lớp A (quản lý nhà nước: chiến lược, pháp lý, giám sát).", "Lớp B (quản trị dữ liệu: tổ chức, quy định, văn hóa dữ liệu).", "Không thuộc lớp nào vì khung chỉ áp dụng ở cấp trung ương."], answer: 0, explain: "Công việc nhập, cập nhật, kiểm tra hằng ngày thuộc Lớp D (vận hành vòng đời dữ liệu) và một phần Lớp C (quản lý dữ liệu)." },
+      { q: "Anh/chị nhận hai tệp cùng tên \"Danh sách hồ sơ\"; tệp thứ hai có ngày lưu tệp mới hơn. Trước khi dùng, cần làm gì?", options: ["Dùng tệp thứ hai vì ngày lưu mới hơn nên số liệu cập nhật hơn.", "Gộp hai tệp lại rồi xóa các dòng trùng nhau để có bản đầy đủ.", "Kiểm tra mã bộ dữ liệu, phiên bản, ngày chốt, nguồn và thay đổi.", "Dùng tệp có nhiều dòng hơn vì tệp đó đầy đủ thông tin hơn."], answer: 2, explain: "Ngày lưu tệp không đồng nghĩa ngày chốt dữ liệu; phải kiểm tra mã bộ dữ liệu, phiên bản, ngày chốt và nguồn." },
+      { q: "Trong bộ dữ liệu giả định, HS05 có ngày tiếp nhận 04/10/2026 nhưng ngày hoàn thành 03/10/2026. Bước xử lý phù hợp là gì?", options: ["Đổi ngày hoàn thành thành ngày chốt để báo cáo đủ thông tin.", "Đảo hai ngày cho nhau để thứ tự thời gian trở nên hợp lý.", "Đối chiếu chứng từ và nhật ký để xác định trường nào cần sửa.", "Bỏ dòng khỏi dữ liệu nguồn và không lưu lại trường hợp này."], answer: 2, explain: "Không tự đoán hay đảo hai ngày; phải đối chiếu chứng từ gốc và nhật ký để xác định đúng trường bị nhập sai." },
+      { q: "Chị B nhận danh sách từ sở và thấy nhiều địa chỉ còn ghi tên đơn vị hành chính cũ. Cách làm phù hợp là gì?", options: ["Sửa trong tệp của mình rồi dùng tiếp vì lỗi đã rõ, không cần báo.", "Trả lại danh sách và ngừng sử dụng cho đến khi sở gửi bản mới.", "Tự sửa rồi gửi bản đã sửa cho các phường khác dùng thay bản của sở.", "Ghi rõ dòng sai và giá trị đề xuất, gửi chủ quản để sửa tại nguồn."], answer: 3, explain: "Nguyên tắc sửa lỗi là sửa tại nguồn: ghi nhận dòng sai, gửi phản hồi cho cơ quan chủ quản để xác minh và cập nhật." },
+      { q: "Phòng tổng hợp được cấp quyền đọc dữ liệu hồ sơ để tính chỉ tiêu, nay muốn đăng bảng chi tiết lên cổng thông tin điện tử. Nhận định nào đúng?", options: ["Có quyền đọc để tổng hợp thì cũng có quyền công bố kết quả.", "Công bố là quyết định riêng, cần căn cứ, rà soát và phê duyệt.", "Chỉ cần bộ phận CNTT đồng ý là có thể đăng lên cổng.", "Được đăng nếu đặt ở chuyên mục ít người truy cập."], answer: 1, explain: "Chia sẻ nội bộ, công bố mở và đưa vào AI là ba quyết định tách biệt; công bố phải có rà soát và phê duyệt riêng." },
+      { q: "Bộ dữ liệu giả định DS-HS-20261016 có 11 dòng thô, trong đó HS03 xuất hiện hai lần với nội dung giống hệt. Tỷ lệ trùng lặp = số bản ghi trùng / tổng số bản ghi, quy ước bản ghi lập thêm (ngoài bản đầu tiên) là bản ghi trùng. Tỷ lệ trùng lặp của bản thô là bao nhiêu (làm tròn hai chữ số)?", options: ["18,18% (2/11).", "10,00% (1/10).", "9,09% (1/11).", "0,00% vì hai dòng giống hệt nhau chỉ là một hồ sơ."], answer: 2, explain: "Có 1 bản ghi lập thêm (dòng HS03 thứ hai) trên tổng số 11 dòng thô: 1 ÷ 11 ≈ 0,0909 = 9,09%." },
+      { q: "Trong quý, đơn vị kiểm tra 2.500 bản ghi và phát hiện 15 lỗi. Chỉ số \"tỷ lệ lỗi/1.000 bản ghi\" là bao nhiêu?", options: ["0,6 lỗi/1.000 bản ghi.", "6 lỗi/1.000 bản ghi.", "60 lỗi/1.000 bản ghi.", "166,7 lỗi/1.000 bản ghi."], answer: 1, explain: "Công thức: (15 × 1.000) ÷ 2.500 = 6 lỗi/1.000 bản ghi." },
+      { q: "Hồ sơ bảo trợ xã hội ở phường có họ tên, địa chỉ, tình trạng sức khỏe và số tài khoản nhận trợ cấp. Nhận định nào đúng?", options: ["Có cả dữ liệu cá nhân cơ bản và nhạy cảm, cần bảo vệ riêng.", "Hồ sơ chỉ chứa dữ liệu cá nhân cơ bản như các hồ sơ khác.", "Không phải dữ liệu cá nhân vì do cơ quan nhà nước thu thập.", "Chỉ trường sức khỏe cần bảo vệ, các trường khác có thể công khai."], answer: 0, explain: "Họ tên/địa chỉ là dữ liệu cá nhân cơ bản; tình trạng sức khỏe và thông tin tài chính/tài khoản là dữ liệu cá nhân nhạy cảm." },
+      { q: "Cán bộ cần gửi sở bảng tổng hợp số hộ kinh doanh theo ngành nghề; tệp gốc có cột số định danh và số điện thoại. Cách làm đúng là gì?", options: ["Ẩn các cột số định danh, số điện thoại rồi gửi tệp gốc cho sở.", "Gửi bảng PivotTable tổng hợp được lập ngay trên tệp gốc.", "Chép phần cần gửi sang tệp mới dạng giá trị, kiểm tra rồi gửi.", "Khóa tệp gốc bằng mật khẩu rồi gửi."], answer: 2, explain: "Ẩn cột hay gửi PivotTable trên tệp gốc vẫn giữ nguyên dữ liệu nhạy cảm bên trong; phải chép phần tổng hợp dạng giá trị sang tệp mới." },
+      { q: "Phần mềm quản lý hồ sơ chỉ có một tài khoản quản trị, cả phòng dùng chung; một người đã chuyển công tác vẫn biết mật khẩu. Việc cần làm là gì?", options: ["Mỗi người một tài khoản theo việc; thu hồi quyền người đã chuyển đi.", "Đổi mật khẩu rồi gửi mật khẩu mới cho cả phòng qua nhóm tin nhắn.", "Giữ nguyên vì người đã chuyển đi vẫn là cán bộ trong cơ quan nhà nước.", "Ghi mật khẩu dán cạnh màn hình để mọi người dùng chung thuận tiện."], answer: 0, explain: "Phải cấp tài khoản định danh riêng theo vai trò để truy vết và thu hồi ngay quyền của người đã chuyển công tác." },
+      { q: "Công cụ AI đánh dấu một hồ sơ có thời gian xử lý dài bất thường so với các hồ sơ khác. Nhận định nào phù hợp?", options: ["Kết luận cán bộ xử lý hồ sơ đã làm sai quy trình nghiệp vụ.", "Coi là gợi ý kiểm tra; đối chiếu nguồn và bối cảnh trước khi kết luận.", "Loại hồ sơ khỏi báo cáo tháng để số liệu chung của đơn vị không bị ảnh hưởng.", "Sửa thời gian xử lý về mức trung bình của các hồ sơ cùng loại."], answer: 1, explain: "AI phát hiện bất thường chỉ là gợi ý để con người kiểm tra lại nguồn và bối cảnh, chưa phải kết luận lỗi hay vi phạm." },
+      { q: "Một người gọi điện xưng là lãnh đạo sở, đề nghị gửi gấp danh sách người hưởng trợ cấp qua Zalo cá nhân. Cán bộ nên làm gì?", options: ["Gửi ngay vì đây là yêu cầu trực tiếp của lãnh đạo cấp trên.", "Gửi nhưng xóa cột họ tên của người hưởng để giảm rủi ro lộ lọt.", "Gửi qua thư điện tử cá nhân của người gọi thay cho Zalo.", "Xác minh qua kênh chính thức và chỉ gửi qua kênh được phép."], answer: 3, explain: "Luôn cảnh giác giả danh (pretexting): xác minh lại yêu cầu qua kênh chính thức và chỉ gửi dữ liệu qua kênh công vụ được phép." }
+    ];
+
+    let mode = "practice", questions = [], userAnswers = [], currentIndex = 0, timerInterval = null, secondsLeft = 35 * 60, finished = false, reviewFilterWrong = false;
+    const LETTERS = ["A", "B", "C", "D"];
+
+    function selectMode(m) {
+      mode = m;
+      document.getElementById("mode-practice").classList.toggle("active", m === "practice");
+      document.getElementById("mode-exam").classList.toggle("active", m === "exam");
+    }
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+    function startQuiz() {
+      const doShuffleQ = document.getElementById("opt-shuffle-q").checked;
+      const doShuffleA = document.getElementById("opt-shuffle-a").checked;
+      let list = RAW_QUESTIONS.map((item, idx) => ({
+        id: idx + 1, q: item.q,
+        options: item.options.map((text, oi) => ({ text, isCorrect: oi === item.answer })),
+        explain: item.explain
+      }));
+      if (doShuffleQ) list = shuffleArray(list);
+      if (doShuffleA) list.forEach(item => { item.options = shuffleArray(item.options); });
+      questions = list;
+      userAnswers = new Array(questions.length).fill(null);
+      currentIndex = 0; finished = false; reviewFilterWrong = false;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("quiz-screen").classList.remove("hidden");
+      const liveScoreEl = document.getElementById("live-score");
+      const timerBadgeEl = document.getElementById("timer-badge");
+      clearInterval(timerInterval);
+      if (mode === "practice") {
+        liveScoreEl.classList.remove("hidden"); timerBadgeEl.classList.add("hidden"); updateLiveScore();
+      } else {
+        liveScoreEl.classList.add("hidden"); timerBadgeEl.classList.remove("hidden"); secondsLeft = 35 * 60; renderTimer();
+        timerInterval = setInterval(() => { secondsLeft--; renderTimer(); if (secondsLeft <= 0) { clearInterval(timerInterval); finishQuiz(); } }, 1000);
+      }
+      renderPalette(); renderQuestion();
+    }
+    function renderTimer() {
+      const m = Math.floor(secondsLeft / 60), s = secondsLeft % 60;
+      document.getElementById("timer-badge").textContent = "⏱ " + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+    function updateLiveScore() {
+      let correct = 0;
+      questions.forEach((item, idx) => { const ua = userAnswers[idx]; if (ua !== null && item.options[ua].isCorrect) correct++; });
+      document.getElementById("live-score").textContent = "Đúng: " + correct;
+    }
+    function renderQuestion() {
+      const item = questions[currentIndex], ua = userAnswers[currentIndex];
+      document.getElementById("q-counter").textContent = "Câu " + (currentIndex + 1) + " / " + questions.length;
+      document.getElementById("q-header").textContent = "Câu hỏi " + (currentIndex + 1);
+      document.getElementById("q-text").textContent = item.q;
+      document.getElementById("progress-bar").style.width = ((currentIndex + 1) / questions.length * 100) + "%";
+      const choicesEl = document.getElementById("choices");
+      choicesEl.innerHTML = "";
+      item.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "choice";
+        if (mode === "practice" && ua !== null) {
+          btn.disabled = true;
+          if (opt.isCorrect) btn.classList.add("correct");
+          else if (i === ua && !opt.isCorrect) btn.classList.add("wrong");
+        } else if (ua === i) { btn.classList.add("selected"); }
+        btn.innerHTML = "<span class='choice-letter'>" + LETTERS[i] + "</span><span>" + opt.text + "</span>";
+        btn.onclick = () => selectAnswer(i);
+        choicesEl.appendChild(btn);
+      });
+      const expEl = document.getElementById("explanation");
+      if (mode === "practice" && ua !== null) {
+        const isRight = item.options[ua].isCorrect;
+        expEl.innerHTML = "<strong>" + (isRight ? "✅ Chính xác!" : "❌ Chưa đúng.") + "</strong> " + item.explain;
+        expEl.classList.add("show");
+      } else { expEl.classList.remove("show"); }
+      document.getElementById("btn-prev").disabled = currentIndex === 0;
+      const nextBtn = document.getElementById("btn-next");
+      if (currentIndex === questions.length - 1) { nextBtn.textContent = "Nộp bài ✓"; nextBtn.onclick = confirmFinish; }
+      else { nextBtn.textContent = "Câu tiếp →"; nextBtn.onclick = nextQuestion; }
+      renderPalette();
+    }
+    function selectAnswer(choiceIndex) {
+      if (finished) return;
+      if (mode === "practice" && userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = choiceIndex;
+      if (mode === "practice") updateLiveScore();
+      renderQuestion();
+    }
+    function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+    function nextQuestion() { if (currentIndex < questions.length - 1) { currentIndex++; renderQuestion(); } }
+    function togglePalette() { document.getElementById("palette-card").classList.toggle("hidden"); }
+    function renderPalette() {
+      const el = document.getElementById("palette"); el.innerHTML = "";
+      questions.forEach((item, i) => {
+        const b = document.createElement("button"); b.className = "p-btn"; b.textContent = i + 1;
+        if (i === currentIndex) b.classList.add("current");
+        const ua = userAnswers[i];
+        if (ua !== null) {
+          if (mode === "practice") b.classList.add(item.options[ua].isCorrect ? "correct" : "wrong");
+          else b.classList.add("answered");
+        }
+        b.onclick = () => { currentIndex = i; renderQuestion(); };
+        el.appendChild(b);
+      });
+    }
+    function confirmFinish() {
+      const unanswered = userAnswers.filter(x => x === null).length;
+      if (unanswered > 0 && !confirm("Bạn còn " + unanswered + " câu chưa chọn đáp án. Vẫn muốn nộp bài?")) return;
+      finishQuiz();
+    }
+    function finishQuiz() {
+      finished = true; clearInterval(timerInterval);
+      let correct = 0;
+      questions.forEach((item, idx) => { const ua = userAnswers[idx]; if (ua !== null && item.options[ua].isCorrect) correct++; });
+      const pct = ((correct / questions.length) * 100).toFixed(1);
+      const score10 = ((correct / questions.length) * 10).toFixed(2);
+      const passed = correct >= Math.ceil(questions.length * 0.6);
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.remove("hidden");
+      document.getElementById("result-score").textContent = correct + " / " + questions.length;
+      const statusEl = document.getElementById("result-status");
+      statusEl.textContent = passed ? "ĐẠT YÊU CẦU (≥ 60%)" : "CHƯA ĐẠT (< 60%)";
+      statusEl.className = "result-status " + (passed ? "pass" : "fail");
+      document.getElementById("result-detail").textContent = "Tỷ lệ đúng: " + pct + "% • Quy đổi thang 10: " + score10 + " điểm";
+      renderReview();
+    }
+    function filterWrongOnly() { reviewFilterWrong = true; renderReview(); }
+    function showAllReview() { reviewFilterWrong = false; renderReview(); }
+    function renderReview() {
+      const listEl = document.getElementById("review-list"); listEl.innerHTML = "";
+      let shown = 0;
+      questions.forEach((item, idx) => {
+        const ua = userAnswers[idx];
+        const isCorrect = ua !== null && item.options[ua].isCorrect;
+        if (reviewFilterWrong && isCorrect) return;
+        shown++;
+        const rightIdx = item.options.findIndex(o => o.isCorrect);
+        const div = document.createElement("div"); div.className = "review-item";
+        div.innerHTML =
+          "<div style='font-weight:700; margin-bottom:6px; color:" + (isCorrect ? "var(--success)" : "var(--danger)") + "'>Câu " + (idx + 1) + ": " + (isCorrect ? "✅ Đúng" : (ua === null ? "⚪ Chưa trả lời" : "❌ Sai")) + "</div>" +
+          "<div style='font-weight:600; margin-bottom:6px;'>" + item.q + "</div>" +
+          "<div style='font-size:0.9rem; margin-bottom:4px;'><strong>Bạn chọn:</strong> " + (ua === null ? "<em>Chưa chọn</em>" : LETTERS[ua] + ". " + item.options[ua].text) + "</div>" +
+          (!isCorrect ? "<div style='font-size:0.9rem; color:var(--success); margin-bottom:4px;'><strong>Đáp án đúng:</strong> " + LETTERS[rightIdx] + ". " + item.options[rightIdx].text + "</div>" : "") +
+          "<div style='font-size:0.88rem; color:var(--muted);'><em>Giải thích:</em> " + item.explain + "</div>";
+        listEl.appendChild(div);
+      });
+      if (shown === 0) listEl.innerHTML = "<p style='color:var(--success); padding:12px 0; font-weight:600;'>Tuyệt vời! Bạn trả lời đúng toàn bộ 40/40 câu!</p>";
+    }
+    function restartHome() {
+      clearInterval(timerInterval);
+      document.getElementById("quiz-screen").classList.add("hidden");
+      document.getElementById("result-screen").classList.add("hidden");
+      document.getElementById("start-screen").classList.remove("hidden");
+    }
+
+    // Hỗ trợ phím tắt bàn phím khi đang làm bài
+    document.addEventListener("keydown", (e) => {
+      const quizVisible = !document.getElementById("quiz-screen").classList.contains("hidden");
+      if (!quizVisible || finished) return;
+      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+
+      const key = e.key.toLowerCase();
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        prevQuestion();
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        nextQuestion();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (currentIndex === questions.length - 1) confirmFinish();
+        else nextQuestion();
+      } else if (["1", "2", "3", "4"].includes(key)) {
+        selectAnswer(parseInt(key, 10) - 1);
+      } else if (["a", "b", "c", "d"].includes(key)) {
+        selectAnswer(["a", "b", "c", "d"].indexOf(key));
+      }
+    });
+  </script>
+</body>
+</html>
